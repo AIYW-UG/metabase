@@ -78,6 +78,7 @@
         ;; Return the table rows for validation
         (transforms.tu/table-rows table-name)))))
 
+;; TODO: check that all input datetimes are equal to output datetimes
 (defn- datetime-equal?
   "Check if two datetime strings are equal, handling timezone conversion."
   [expected actual]
@@ -113,16 +114,12 @@
                      [2 nil nil nil nil nil nil nil]
                      [3 "2024-02-01T09:15:30-05:00" nil nil nil "{}" "{}" "{}"]]}
 
-   ;;TODO: timestamps broken
    :mysql {:columns [{:name "id" :type :type/Integer :nullable? false}
                      {:name "json_field" :type :type/JSON :nullable? true}
-                     ;; {:name "timestamp" :type :type/DateTimeWithLocalTZ :nullable? true :database-type "timestamp"}
-                     ]
-           :data [[1 "{\"key\": \"value\"}" ;; "2024-01-01 12:00:00"
-                   ]
+                     {:name "timestamp" :type :type/DateTimeWithLocalTZ :nullable? true :database-type "timestamp"}]
+           :data [[1 "{\"key\": \"value\"}" "2024-01-01 12:00:00"]
                   [2 nil
-                   ;; nil
-                   ]]}
+                   nil]]}
    :mariadb {:columns [{:name "id" :type :type/Integer :nullable? false}
                        {:name "json_field" :type :type/JSON :nullable? true}
                        {:name "uuid_field" :type :type/UUID :nullable? true :database-type "uuid"}
