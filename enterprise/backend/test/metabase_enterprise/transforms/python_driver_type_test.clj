@@ -177,7 +177,9 @@
     ;; Insert test data
     (when (seq data)
       (driver/insert-from-source! driver db-id table-schema
-                                  {:type :rows :data data}))
+                                  {:type :rows :data (map (fn [row] (map #(if (and (= :sqlserver driver) (boolean? %))
+                                                                            (if % 1 0)
+                                                                            %) row)) data)}))
 
     ;; Sync the database to make the table available
     (sync/sync-database! (mt/db) {:scan :schema})
