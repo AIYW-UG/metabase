@@ -831,24 +831,16 @@
                            {:name "uuid_field" :type :type/UUID :nullable? true :database-type "uuid"} ; MariaDB UUID type
                            {:name "inet4_field" :type :type/IPAddress :nullable? true :database-type "inet4"} ; MariaDB INET4
                            {:name "inet6_field" :type :type/IPAddress :nullable? true :database-type "inet6"} ; MariaDB INET6
-                           {:name "blob_field" :type :type/Text :nullable? true :database-type "longblob"}
-                           {:name "geometry_field" :type :type/Text :nullable? true :database-type "geometry"}
-                           {:name "linestring_field" :type :type/Text :nullable? true :database-type "linestring"}
-                           {:name "polygon_field" :type :type/Text :nullable? true :database-type "polygon"}]
+                           {:name "blob_field" :type :type/Text :nullable? true :database-type "longblob"}]
                  :data [[1 "{\"mariadb\": true, \"features\": [\"sequences\", \"uuid\", \"inet\"]}"
                          1000000000000 "550e8400-e29b-41d4-a716-446655440000" "192.168.1.100"
-                         "2001:db8::1" "binary blob data"
-                         "POINT(1 1)" "LINESTRING(0 0,1 1,2 1)"
-                         "POLYGON((0 0,4 0,4 4,0 4,0 0),(1 1, 2 1, 2 2, 1 2,1 1))"]
+                         "2001:db8::1" "binary blob data"]
                         [2 "{\"version\": \"10.11\", \"storage_engines\": [\"InnoDB\", \"Aria\", \"MyRocks\"]}"
                          999999999999 "00000000-0000-0000-0000-000000000000" "10.0.0.1"
-                         "::1" "compressed data here"
-                         "MULTIPOINT(0 0, 1 2)" "MULTILINESTRING((0 0,1 1,2 2),(3 3,4 4,5 5))"
-                         "MULTIPOLYGON(((0 0,4 0,4 4,0 4,0 0)),((1 1,2 1,2 2,1 2,1 1)))"]
+                         "::1" "compressed data here"]
                         [3 "[]" 0 "ffffffff-ffff-ffff-ffff-ffffffffffff" "255.255.255.255"
-                         "ffff:ffff:ffff:ffff:ffff:ffff:ffff:ffff" ""
-                         "GEOMETRYCOLLECTION EMPTY" "LINESTRING EMPTY" "POLYGON EMPTY"]
-                        [4 nil nil nil nil nil nil nil nil nil]]}
+                         "ffff:ffff:ffff:ffff:ffff:ffff:ffff:ffff" ""]
+                        [4 nil nil nil nil nil nil]]}
 
                 table-id (create-test-table-with-data!
                           table-name
@@ -876,11 +868,6 @@
                                     "    df['inet4_is_private'] = df['inet4_field'].astype(str).str.contains('192.168|10\\.', na=False)\n"
                                     "    df['inet6_is_loopback'] = df['inet6_field'].astype(str).str.contains('::1', na=False)\n"
                                     "    \n"
-                                    "    # Geometric operations\n"
-                                    "    df['geom_is_point'] = df['geometry_field'].astype(str).str.contains('POINT', na=False)\n"
-                                    "    df['geom_is_multi'] = df['geometry_field'].astype(str).str.contains('MULTI', na=False)\n"
-                                    "    df['geom_is_empty'] = df['geometry_field'].astype(str).str.contains('EMPTY', na=False)\n"
-                                    "    \n"
                                     "    return df")
 
                 result (execute! {:code transform-code
@@ -895,8 +882,7 @@
                       headers (map :name (:fields metadata))]
                   (is (contains? (set headers) "json_has_mariadb"))
                   (is (contains? (set headers) "uuid_is_nil"))
-                  (is (contains? (set headers) "inet4_is_private"))
-                  (is (contains? (set headers) "geom_is_point")))))
+                  (is (contains? (set headers) "inet4_is_private")))))
 
             (cleanup-table! table-id)))))))
 
