@@ -164,7 +164,7 @@
   [table-name schema data]
   (let [driver driver/*driver*
         db-id (mt/id)
-        schema-name (sql.tx/session-schema driver)
+        schema-name (when-not (= :mongo driver) (sql.tx/session-schema driver))
         qualified-table-name (if schema-name
                                (keyword schema-name table-name)
                                (keyword table-name))
@@ -226,14 +226,14 @@
           headers (map :name (:fields metadata))]
 
       (testing "Column headers are correct"
-        (is (= (set expected-columns) (set headers))))
+        (is (= (set expected-columns) (disj (set headers) "_id"))))
 
       (testing "Row count is correct"
         (is (= expected-row-count (count rows))))
 
       (testing "Metadata contains all expected columns"
         (is (= (set expected-columns)
-               (set (map :name (:fields metadata))))))
+               (disj (set (map :name (:fields metadata))) "_id"))))
 
       ;; Return the parsed data for further validation
       {:headers headers
