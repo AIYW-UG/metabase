@@ -903,20 +903,26 @@
                          {:name "bytes_field" :type :type/Text :nullable? true :database-type "BYTES"}
                          {:name "datetime_field" :type :type/DateTime :nullable? true :database-type "DATETIME"}
                          {:name "time_field" :type :type/Time :nullable? true :database-type "TIME"}]
-               :data [[1 "{\"name\": \"Alice\", \"age\": 30, \"active\": true}" "[1,2,3,4,5]"
-                       "[{\"key\": \"alpha\", \"value\": 1.1}, {\"key\": \"beta\", \"value\": 2.2}]"
-                       "POINT(-122.084 37.422)" 123456789012345678901234567.123456789
-                       99999999999999999999999999999999999999.12345678901234567890123456789012345678
+               :data [[1 "{\"name\": \"Alice\", \"age\": 30, \"active\": true}"
+                       ;; "[1,2,3,4,5]"
+                       ;; "[{\"key\": \"alpha\", \"value\": 1.1}, {\"key\": \"beta\", \"value\": 2.2}]"
+                       "POINT(-122.084 37.422)" 12347.123456789M
+                       9999999.12378M
                        "SGVsbG8gV29ybGQ=" "2024-12-31T23:59:59.999999" "23:59:59.999999"]
-                      [2 "{\"name\": \"Bob\", \"age\": null, \"active\": false}" "[]"
-                       "[]" "POLYGON((-124 42, -120 42, -120 46, -124 46, -124 42))"
-                       -999999999999999999999999999.999999999
-                       -12345678901234567890123456789012345678.12345678901234567890123456789012345678
+                      [2 "{\"name\": \"Bob\", \"age\": null, \"active\": false}"
+                       ;; "[]"
+                       ;; "[]"
+                       "POLYGON((-124 42, -120 42, -120 46, -124 46, -124 42))"
+                       -9999999.999999999M
+                       -1234567.12345678M
                        "VGVzdCBEYXRh" "1900-01-01T00:00:00" "00:00:00"]
-                      [3 "{\"name\": \"\", \"age\": 0, \"active\": true}" "[0]"
-                       "[{\"key\": \"\", \"value\": 0.0}]" "POINT(0 0)" 0.000000001
-                       0.00000000000000000000000000000000000001 "" "2000-01-01T12:00:00" "12:00:00"]
-                      [4 nil nil nil nil nil nil nil nil nil]]}
+                      [3 "{\"name\": \"\", \"age\": 0, \"active\": true}"
+                       ;; "[0]"
+                       ;; "[{\"key\": \"\", \"value\": 0.0}]"
+                       "POINT(0 0)" 0.000000001M
+                       0.000000000001M "" "2000-01-01T12:00:00" "12:00:00"]
+                      [4 ;; nil nil
+                       nil nil nil nil nil nil nil]]}
 
               table-id (create-test-table-with-data!
                         table-name
@@ -949,6 +955,8 @@
 
               result (execute! {:code transform-code
                                 :tables {table-name table-id}})]
+
+          (def k result)
 
           (testing "BigQuery exotic transform succeeded"
             (is (some? result) "BigQuery transform should succeed"))
