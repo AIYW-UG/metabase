@@ -1,8 +1,6 @@
 (ns metabase.driver.mongo
   "MongoDB Driver."
   (:require
-   [clojure.data.csv :as csv]
-   [clojure.java.io :as io]
    [clojure.set :as set]
    [clojure.string :as str]
    [medley.core :as m]
